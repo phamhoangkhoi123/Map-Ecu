@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>Hoang Khoi</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #080d18;
+  color: white;
+  min-height: 100vh;
+  padding: 25px 14px;
+}
+
+.container {
+  max-width: 430px;
+  margin: auto;
+}
+
+.header {
+  text-align: center;
+  padding: 35px 0;
+}
+
+.logo {
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.subtitle {
+  color: #8492a8;
+  margin-top: 9px;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.status {
+  background: #131e30;
+  border: 1px solid #25344c;
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+
+.status-label {
+  color: #a8b5c9;
+  font-size: 13px;
+}
+
+.status-value {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ffb547;
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: #ffb547;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+
+.section-title {
+  color: #8291a8;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 15px;
+}
+
+/* 4 MAP DỰNG DỌC, XẾP NGANG */
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.map-button {
+  width: 100%;
+  height: 145px;
+  padding: 12px 2px;
+  border-radius: 15px;
+  border: 1px solid #293951;
+  background: #131e30;
+  color: white;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: 0.2s;
+}
+
+.map-button:active {
+  transform: scale(0.96);
+}
+
+.map-button.active {
+  background: #123b75;
+  border: 1px solid #3c8cff;
+  box-shadow: 0 0 18px #1674ff40;
+}
+
+.map-name {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.map-description {
+  color: #9cacc3;
+  font-size: 9px;
+  margin-top: 9px;
+}
+
+.map-button.active .map-description {
+  color: #c5e0ff;
+}
+
+.current {
+  margin-top: 25px;
+  padding: 22px;
+  border-radius: 16px;
+  background: #131e30;
+  text-align: center;
+}
+
+.current-label {
+  color: #8291a8;
+  font-size: 12px;
+}
+
+.current-mode {
+  font-size: 27px;
+  font-weight: 900;
+  margin-top: 10px;
+  color: #45a1ff;
+}
+
+.message {
+  text-align: center;
+  color: #8291a8;
+  font-size: 12px;
+  margin-top: 22px;
+  min-height: 35px;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 55px;
+  color: #53627a;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header class="header">
+  <div class="logo">Hoang Khoi</div>
+  <div class="subtitle">SMART ENGINE CONTROLLER</div>
+</header>
+
+<div class="status">
+  <div>
+    <div class="status-label">ESP32 CONNECTION</div>
+    <div style="margin-top:8px">
+      <span class="dot"></span>
+      <span class="status-value" id="connection">
+        Đang kiểm tra...
+      </span>
+    </div>
+  </div>
+  <div style="font-size:27px">⌁</div>
+</div>
+
+<div class="section-title">CHỌN CHẾ ĐỘ MAP</div>
+
+<div class="map-grid">
+
+  <button class="map-button" id="map1" onclick="selectMap(1)">
+    <div class="map-name">MAP 1</div>
+    <div class="map-description">MODE 01</div>
+  </button>
+
+  <button class="map-button" id="map2" onclick="selectMap(2)">
+    <div class="map-name">MAP 2</div>
+    <div class="map-description">MODE 02</div>
+  </button>
+
+  <button class="map-button" id="map3" onclick="selectMap(3)">
+    <div class="map-name">MAP 3</div>
+    <div class="map-description">MODE 03</div>
+  </button>
+
+  <button class="map-button" id="map4" onclick="selectMap(4)">
+    <div class="map-name">MAP 4</div>
+    <div class="map-description">MODE 04</div>
+  </button>
+
+</div>
+
+<div class="current">
+  <div class="current-label">CHẾ ĐỘ HIỆN TẠI</div>
+  <div class="current-mode" id="currentMode">
+    CHƯA XÁC ĐỊNH
+  </div>
+</div>
+
+<div class="message" id="message">
+  Đang chờ kết nối ESP32...
+</div>
+
+<div class="footer">
+  HOANG KHOI · VERSION 1.0
+</div>
+
+</div>
+
+<script>
+const ESP32 = "http://192.168.4.1";
+
+function updateMapDisplay(number) {
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById("map" + i).classList.toggle(
+      "active", i === Number(number)
+    );
+  }
+
+  document.getElementById("currentMode").textContent =
+    "MAP " + number;
+}
+
+async function checkConnection() {
+  try {
+    const response = await fetch(
+      ESP32 + "/api/status",
+      { signal: AbortSignal.timeout(2500) }
+    );
+
+    if (!response.ok) throw new Error("Offline");
+
+    const data = await response.json();
+
+    document.getElementById("connection").textContent =
+      "ĐÃ KẾT NỐI";
+
+    if (data.map >= 1 && data.map <= 4) {
+      updateMapDisplay(data.map);
+    }
+
+  } catch (error) {
+    document.getElementById("connection").textContent =
+      "CHƯA KẾT NỐI";
+  }
+}
+
+async function selectMap(number) {
+  const message = document.getElementById("message");
+  message.textContent = "Đang gửi lệnh...";
+
+  try {
+    const response = await fetch(
+      ESP32 + "/api/map?mode=" + number,
+      {
+        method: "POST",
+        signal: AbortSignal.timeout(3000)
+      }
+    );
+
+    if (!response.ok) throw new Error("Command failed");
+
+    updateMapDisplay(number);
+
+    message.textContent =
+      "Đã nhận xác nhận lệnh MAP " + number;
+
+  } catch (error) {
+    message.textContent =
+      "Không gửi được lệnh. Kiểm tra ESP32 và Wi-Fi.";
+  }
+
+  checkConnection();
+}
+
+checkConnection();
+setInterval(checkConnection, 3000);
+</script>
+
+</body>
+</html>
